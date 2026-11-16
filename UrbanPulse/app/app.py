@@ -261,12 +261,42 @@ def _render_overview(df: pd.DataFrame, frame_idx: int, events: list, duration_se
         c6.metric("Anomaly Score", f"{row['anomaly_probability']:.3f}")
 
 
-def _render_video_viewport(result=None):
-    """Section 2: CCTV video playback with tracking overlays."""
+def _render_video_viewport(result=None, frame_idx: int = 0, fps: float = 30.0):
+    """Section 2: CCTV video playback with tracking overlays and frame inspector."""
     with st.container(border=True):
         st.markdown('<p class="section-label">CCTV Analysis Viewport</p>', unsafe_allow_html=True)
         if result and result.annotated_video_path and os.path.exists(result.annotated_video_path):
-            st.video(result.annotated_video_path)
+            v_tab1, v_tab2 = st.tabs(["📸 Frame Inspector (Synced to Timeline Slider)", "▶ Continuous Video Playback"])
+
+            with v_tab1:
+                try:
+                    import cv2
+                    cap = cv2.VideoCapture(result.annotated_video_path)
+                    total_v_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+                    target_frame = min(max(0, frame_idx), max(0, total_v_frames - 1))
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, target_frame)
+                    ret, frame = cap.read()
+                    cap.release()
+                    if ret and frame is not None:
+                        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                        t_sec = frame_idx / fps if fps > 0 else 0.0
+                        st.image(
+                            frame_rgb,
+                            caption=f"Frame #{frame_idx} ({t_sec:.2f}s) — YOLO11n Detections, ByteTrack IDs & Alert Overlays",
+                            use_container_width=True,
+                        )
+                    else:
+                        st.warning(f"Could not load frame #{frame_idx}.")
+                except Exception as e:
+                    st.error(f"Error loading frame: {e}")
+
+            with v_tab2:
+                try:
+                    with open(result.annotated_video_path, "rb") as vf:
+                        v_bytes = vf.read()
+                    st.video(v_bytes, format="video/mp4")
+                except Exception:
+                    st.video(result.annotated_video_path)
         else:
             st.info(
                 "📹 Upload a CCTV or crowd video above and click **Analyze Video**. "
@@ -486,7 +516,7 @@ def _mode_video_analysis(threshold, raise_after, clear_after):
         else:
             st.success("🟢 **Normal movement patterns observed** — No anomalies detected at current frame.")
 
-        _render_video_viewport(result)
+        _render_video_viewport(result, frame_idx, fps)
         _render_charts(df, events, threshold)
         _render_event_table(events, fps)
         _render_reports_section(result, df, events)

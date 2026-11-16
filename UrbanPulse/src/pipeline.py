@@ -359,3 +359,27 @@ def _overlay_alerts_on_video(
 
     # Replace original with overlaid version
     os.replace(temp_path, video_path)
+    _convert_to_h264(video_path)
+
+
+def _convert_to_h264(video_path: str) -> str:
+    """Ensure output MP4 uses H.264 video codec with yuv420p for web browser compatibility."""
+    try:
+        import subprocess
+        import imageio_ffmpeg
+        ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+        h264_path = video_path + ".h264.mp4"
+        cmd = [
+            ffmpeg_exe, "-y",
+            "-i", video_path,
+            "-c:v", "libx264",
+            "-pix_fmt", "yuv420p",
+            "-movflags", "+faststart",
+            h264_path,
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode == 0 and os.path.exists(h264_path) and os.path.getsize(h264_path) > 0:
+            os.replace(h264_path, video_path)
+    except Exception:
+        pass
+    return video_path
