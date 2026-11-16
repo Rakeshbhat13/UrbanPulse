@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Global Resets ──────────────────────────────────── */
+* { scrollbar-width: thin; scrollbar-color: #1C2530 #0B0F14; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0B0F14; }
+::-webkit-scrollbar-thumb { background: #1C2530; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2A3444; }
+
+body { overflow: hidden; }
+#root { height: 100vh; display: flex; }
+
+/* ── Utility Layers ─────────────────────────────────── */
+@layer components {
+  .card {
+    @apply bg-bg-card border border-white/[0.06] rounded-xl p-5;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    border-color: rgba(255,255,255,0.1);
+    box-shadow: 0 0 24px rgba(53,214,192,0.04);
+  }
+  .card-flat {
+    @apply bg-bg-card border border-white/[0.06] rounded-xl p-5;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full;
+  }
+  .badge-ok { @apply bg-accent/10 text-accent; }
+  .badge-warn { @apply bg-warn/10 text-warn; }
+  .badge-crit { @apply bg-crit/10 text-crit; }
+  .badge-info { @apply bg-secondary/10 text-secondary; }
+
+  .section-title {
+    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-txt-muted mb-4;
+  }
+
+  .stat-value {
+    @apply text-2xl font-semibold text-txt tabular-nums;
+  }
+  .stat-label {
+    @apply text-xs text-txt-muted mt-1;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg
+           bg-accent/10 text-accent border border-accent/20
+           hover:bg-accent/20 hover:border-accent/30
+           transition-all duration-200 cursor-pointer;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg
+           bg-white/[0.04] text-txt-muted border border-white/[0.08]
+           hover:bg-white/[0.08] hover:text-txt
+           transition-all duration-200 cursor-pointer;
+  }
+}
+
+/* ── Pulse animation for live indicators ────────────── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.animate-pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+/* ── Fade-in for page transitions ───────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fade-up 0.3s ease-out; }
+
+/* ── Recharts overrides ─────────────────────────────── */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: rgba(255,255,255,0.04);
+}
+.recharts-text { fill: #7A8BA0; font-size: 11px; }
