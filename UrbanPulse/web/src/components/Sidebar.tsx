@@ -7,13 +7,10 @@ import {
 } from 'lucide-react';
 
 const NAV = [
-  { to: '/',            icon: LayoutDashboard, label: 'Overview' },
-  { to: '/monitoring',  icon: MonitorPlay,     label: 'Live Monitoring' },
-  { to: '/analytics',   icon: BarChart3,       label: 'Crowd Analytics' },
-  { to: '/anomaly',     icon: ShieldAlert,     label: 'Anomaly Detection' },
-  { to: '/incidents',   icon: ClipboardList,   label: 'Incident History' },
-  { to: '/reports',     icon: FileBarChart,    label: 'Reports' },
-  { to: '/settings',    icon: Settings,        label: 'Settings' },
+  { to: '/',            icon: MonitorPlay,   label: 'Live Surveillance' },
+  { to: '/analytics',   icon: BarChart3,     label: 'Intelligence Analytics' },
+  { to: '/incidents',   icon: ClipboardList, label: 'Incident Log & Reports' },
+  { to: '/settings',    icon: Settings,      label: 'System & Model' },
 ];
 
 export default function Sidebar() {

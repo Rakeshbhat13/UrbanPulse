@@ -2,13 +2,10 @@ import { useLocation } from 'react-router-dom';
 import { Bell, Search, Wifi } from 'lucide-react';
 
 const TITLES: Record<string, string> = {
-  '/': 'System Overview',
-  '/monitoring': 'Live Monitoring',
-  '/analytics': 'Crowd Analytics',
-  '/anomaly': 'Anomaly Detection',
-  '/incidents': 'Incident History',
-  '/reports': 'Reports & Export',
-  '/settings': 'Settings',
+  '/': 'Live CCTV Surveillance',
+  '/analytics': 'Crowd & Anomaly Analytics',
+  '/incidents': 'Incident Audit Logs & Reports',
+  '/settings': 'System Specifications & Tuning',
 };
 
 interface Props {
