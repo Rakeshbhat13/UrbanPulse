@@ -246,19 +246,28 @@ def _render_header(has_alert: bool = False):
 
 
 def _render_overview(df: pd.DataFrame, frame_idx: int, events: list, duration_sec: float):
-    """Section 1: Complete KPI overview metrics."""
+    """Section 1: Essential real-time KPI metrics."""
     with st.container(border=True):
-        st.markdown('<p class="section-label">System Overview & Live Telemetry</p>', unsafe_allow_html=True)
+        st.markdown('<p class="section-label">Live Surveillance Telemetry</p>', unsafe_allow_html=True)
         row = df.iloc[min(frame_idx, len(df) - 1)]
         is_alert = row.get("alert_status", "NORMAL") == "ABNORMAL_MOVEMENT"
 
-        c1, c2, c3, c4, c5, c6 = st.columns(6)
-        c1.metric("Video Duration", f"{duration_sec:.1f}s")
-        c2.metric("Current People", int(row["person_count"]))
-        c3.metric("Max Crowd Count", int(df["person_count"].max()))
-        c4.metric("Avg Crowd Count", f"{df['person_count'].mean():.1f}")
-        c5.metric("Movement Status", "⚠️ POTENTIALLY ABNORMAL" if is_alert else "✅ NORMAL")
-        c6.metric("Anomaly Score", f"{row['anomaly_probability']:.3f}")
+        curr_people = int(row["person_count"])
+        max_people = int(df["person_count"].max())
+        curr_speed = float(row.get("median_speed", row.get("avg_speed", 0.0)))
+        peak_speed = float(df["max_speed"].max()) if "max_speed" in df.columns else curr_speed
+        score = float(row["anomaly_probability"])
+
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("👥 Crowd Count", f"{curr_people} people", help=f"Peak crowd seen in video: {max_people} people")
+        c2.metric("⚡ Movement Speed", f"{curr_speed:.1f} px/s", help=f"Peak individual speed: {peak_speed:.1f} px/s")
+        c3.metric("🎯 Anomaly Probability", f"{score:.3f}", help="LSTM neural network confidence score [0.000 - 1.000]")
+        c4.metric(
+            "🚨 Movement Status",
+            "⚠️ ABNORMAL" if is_alert else "✅ NORMAL",
+            delta="Alert Active" if is_alert else "Normal Movement",
+            delta_color="inverse" if is_alert else "normal",
+        )
 
 
 def _render_video_viewport(result=None, frame_idx: int = 0, fps: float = 30.0):
@@ -306,43 +315,25 @@ def _render_video_viewport(result=None, frame_idx: int = 0, fps: float = 30.0):
 
 
 def _render_charts(df: pd.DataFrame, events: list, threshold: float):
-    """Section 3: Crowd Analytics (Count, Speed, Anomaly Score)."""
-    with st.container(border=True):
-        st.markdown('<p class="section-label">Crowd Analytics & Dynamics</p>', unsafe_allow_html=True)
-        st.plotly_chart(_chart_crowd_count(df), use_container_width=True, key="c_count")
-
+    """Section 3: Core Crowd Dynamics & LSTM Anomaly Analytics."""
     col_l, col_r = st.columns(2)
     with col_l:
         with st.container(border=True):
-            st.plotly_chart(_chart_speed(df), use_container_width=True, key="c_speed")
+            st.markdown('<p class="section-label">Crowd Count Over Time</p>', unsafe_allow_html=True)
+            st.plotly_chart(_chart_crowd_count(df), use_container_width=True, key="c_count")
     with col_r:
         with st.container(border=True):
+            st.markdown('<p class="section-label">LSTM Anomaly Probability & Alert Intervals</p>', unsafe_allow_html=True)
             st.plotly_chart(_chart_anomaly(df, events, threshold), use_container_width=True, key="c_anom")
-
-    # Movement Statistics Card
-    with st.container(border=True):
-        st.markdown('<p class="section-label">Aggregate Movement Kinematics</p>', unsafe_allow_html=True)
-        s1, s2, s3, s4, s5 = st.columns(5)
-        avg_v = df["avg_speed"].mean() if "avg_speed" in df.columns else 0.0
-        med_v = df["median_speed"].median() if "median_speed" in df.columns else 0.0
-        peak_v = df["max_speed"].max() if "max_speed" in df.columns else 0.0
-        std_v = df["speed_std"].mean() if "speed_std" in df.columns else 0.0
-        flow_v = df["flow_consistency"].mean() if "flow_consistency" in df.columns else 0.0
-
-        s1.metric("Mean Speed", f"{avg_v:.1f} px/s")
-        s2.metric("Median Speed", f"{med_v:.1f} px/s")
-        s3.metric("Peak Speed", f"{peak_v:.1f} px/s")
-        s4.metric("Speed Variation", f"{std_v:.1f} px/s")
-        s5.metric("Flow Consistency", f"{flow_v:.2f}")
 
 
 def _render_event_table(events: list, fps: float = 30.0):
     """Section 4: Event Timeline & Review Panel."""
     with st.container(border=True):
-        st.markdown('<p class="section-label">Event Timeline & Operator Review Log</p>', unsafe_allow_html=True)
+        st.markdown('<p class="section-label">Event Timeline & Incident Log</p>', unsafe_allow_html=True)
 
         if not events:
-            st.info("No persistent abnormal crowd movement events detected with the current sensitivity.")
+            st.info("No abnormal crowd movement events detected in this clip.")
             return
 
         rows = []
@@ -364,32 +355,29 @@ def _render_event_table(events: list, fps: float = 30.0):
             })
 
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
-        st.caption(
-            "ℹ️ **Safety Nomenclature Notice:** All alerts are designated as *Potentially Abnormal Movement* "
-            "for verification by security operators. System outputs reflect statistical motion divergence, "
-            "not certified emergency conclusions."
-        )
 
 
 def _render_reports_section(result=None, df: pd.DataFrame = None, events: list = None):
-    """Section 5: Export and Reporting Facilities."""
+    """Section 5: Reports & Downloads."""
     with st.container(border=True):
-        st.markdown('<p class="section-label">Reports & Data Exports</p>', unsafe_allow_html=True)
+        st.markdown('<p class="section-label">Reports & Downloads</p>', unsafe_allow_html=True)
 
-        c1, c2, c3, c4 = st.columns(4)
+        c1, c2, c3 = st.columns([2, 1, 1])
 
-        # 1. Telemetry CSV
-        if df is not None and not df.empty:
-            csv_telemetry = df.to_csv(index=False).encode("utf-8")
+        # 1. Annotated Video Download (Primary)
+        if result and result.annotated_video_path and os.path.exists(result.annotated_video_path):
+            with open(result.annotated_video_path, "rb") as vf:
+                v_bytes = vf.read()
             c1.download_button(
-                label="📄 Export Telemetry CSV",
-                data=csv_telemetry,
-                file_name="urbanpulse_telemetry.csv",
-                mime="text/csv",
+                label="🎬 Download Annotated Video",
+                data=v_bytes,
+                file_name="urbanpulse_analyzed_cctv.mp4",
+                mime="video/mp4",
+                type="primary",
                 use_container_width=True,
             )
         else:
-            c1.button("📄 Export Telemetry CSV", disabled=True, use_container_width=True)
+            c1.button("🎬 Download Annotated Video", disabled=True, use_container_width=True)
 
         # 2. Events Log CSV
         if events:
@@ -398,16 +386,16 @@ def _render_reports_section(result=None, df: pd.DataFrame = None, events: list =
             } for ev in events]
             csv_events = pd.DataFrame(ev_records).to_csv(index=False).encode("utf-8")
             c2.download_button(
-                label="📋 Export Alert Events CSV",
+                label="📋 Export Incidents CSV",
                 data=csv_events,
                 file_name="urbanpulse_events_log.csv",
                 mime="text/csv",
                 use_container_width=True,
             )
         else:
-            c2.button("📋 Export Alert Events CSV", disabled=True, use_container_width=True)
+            c2.button("📋 Export Incidents CSV", disabled=True, use_container_width=True)
 
-        # 3. Analysis Summary Report (JSON/Text)
+        # 3. Analysis Summary Report (JSON)
         if result and result.metadata:
             summary = {
                 "system": "UrbanPulse Crowd Safety Monitor",
@@ -427,31 +415,10 @@ def _render_reports_section(result=None, df: pd.DataFrame = None, events: list =
         else:
             c3.button("📑 Export Summary JSON", disabled=True, use_container_width=True)
 
-        # 4. Annotated Video Download
-        if result and result.annotated_video_path and os.path.exists(result.annotated_video_path):
-            with open(result.annotated_video_path, "rb") as vf:
-                v_bytes = vf.read()
-            c4.download_button(
-                label="🎬 Download Annotated Video",
-                data=v_bytes,
-                file_name="urbanpulse_analyzed_cctv.mp4",
-                mime="video/mp4",
-                use_container_width=True,
-            )
-        else:
-            c4.button("🎬 Download Annotated Video", disabled=True, use_container_width=True)
-
 
 # ── Modes ────────────────────────────────────────────────────────────────────
 
-def _mode_video_analysis(threshold, raise_after, clear_after):
-    st.sidebar.markdown("---")
-    st.sidebar.subheader("🎬 Video Processing")
-    frame_skip = st.sidebar.select_slider(
-        "Frame Skip", options=[1, 2, 3, 5, 10], value=2,
-        help="Process every Nth frame. Higher = faster on laptop CPU.",
-    )
-
+def _mode_video_analysis(threshold, raise_after, clear_after, frame_skip: int = 2):
     has_alert = False
     if "result" in st.session_state and st.session_state.result:
         has_alert = any(s == "ABNORMAL_MOVEMENT" for s in st.session_state.result.statuses)
@@ -674,23 +641,27 @@ def main():
     )
 
     st.sidebar.markdown("---")
-    st.sidebar.subheader("⚙️ Alert Persistence Tuning")
-    threshold = st.sidebar.slider(
-        "Anomaly Decision Threshold",
-        min_value=0.10, max_value=0.99, value=default_threshold, step=0.01,
-        help="Probability above which a window is considered potentially abnormal.",
-    )
-    raise_after = st.sidebar.slider(
-        "Persistence (Windows to Raise)", 1, 6, 3,
-        help="Consecutive windows above threshold required before an alert triggers.",
-    )
-    clear_after = st.sidebar.slider(
-        "Debounce (Windows to Clear)", 1, 6, 3,
-        help="Consecutive windows below threshold required before an alert clears.",
-    )
+    with st.sidebar.expander("⚙️ Advanced Settings (Optional)", expanded=False):
+        threshold = st.slider(
+            "Anomaly Decision Threshold",
+            min_value=0.10, max_value=0.99, value=default_threshold, step=0.01,
+            help="Probability above which a window is considered potentially abnormal.",
+        )
+        raise_after = st.slider(
+            "Persistence (Windows to Raise)", 1, 6, 3,
+            help="Consecutive windows above threshold required before an alert triggers.",
+        )
+        clear_after = st.slider(
+            "Debounce (Windows to Clear)", 1, 6, 3,
+            help="Consecutive windows below threshold required before an alert clears.",
+        )
+        frame_skip = st.select_slider(
+            "Frame Skip (Processing Speed)", options=[1, 2, 3, 5, 10], value=2,
+            help="Process every Nth frame. Higher = faster on laptop CPU.",
+        )
 
     if "📹" in mode:
-        _mode_video_analysis(threshold, raise_after, clear_after)
+        _mode_video_analysis(threshold, raise_after, clear_after, frame_skip)
     elif "📊" in mode:
         _mode_demo(threshold, raise_after, clear_after)
     elif "🧪" in mode:
