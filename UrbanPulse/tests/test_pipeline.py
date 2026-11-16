@@ -1,5 +1,8 @@
 """Tests for the video processing pipeline module."""
 
+import os
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -40,3 +43,27 @@ def test_processing_result_defaults():
     assert result.events == []
     assert result.statuses == []
     assert result.metadata == {}
+
+
+def test_process_video_end_to_end(tmp_path):
+    """End-to-end integration test of video processing pipeline."""
+    sample_path = Path(__file__).resolve().parent.parent / "data" / "sample_crowd_panic.mp4"
+    if not sample_path.exists():
+        pytest.skip("Sample test video not found")
+
+    from src import pipeline
+    result = pipeline.process_video(
+        video_path=str(sample_path),
+        output_dir=str(tmp_path),
+        frame_skip=3,
+        threshold=0.5,
+    )
+
+    assert os.path.exists(result.annotated_video_path)
+    assert not result.telemetry.empty
+    assert "frame" in result.telemetry.columns
+    assert "person_count" in result.telemetry.columns
+    assert "anomaly_probability" in result.telemetry.columns
+    assert "alert_status" in result.telemetry.columns
+    assert "duration_sec" in result.metadata
+    assert result.metadata["duration_sec"] > 0

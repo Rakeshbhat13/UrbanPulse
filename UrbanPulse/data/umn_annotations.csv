@@ -1,0 +1,12 @@
+clip_id,start_frame,end_frame,scene,abnormal_onset_frame,onset_type,confidence,notes
+1,0,624,Lawn-1,496.0,exact,high,Panic/run starts at 496; red overlay at 553.
+2,625,1452,Lawn-1,1330.0,provisional,medium,Onset matches red overlay; needs independent visual confirmation.
+3,1453,1985,Indoor-2,1830.0,provisional,medium,Abnormal begins before full red overlay.
+4,1986,2684,Indoor-2,2610.0,provisional,medium,Panic onset at 2610.
+5,2685,3428,Indoor-2,,unresolved,low,Frames 3150-3230 reviewed; no clear crowd-wide onset isolated.
+6,3429,4034,Indoor-2,,unresolved,low,Frames 3900-3970 reviewed; onset not isolated reliably.
+7,4035,4928,Indoor-2,4780.0,provisional,medium,Onset range 4775-4805; using 4780 as midpoint.
+8,4929,5596,Indoor-2,5408.0,provisional,medium,Onset range 5390-5425; using 5408 as midpoint. End 5596.
+9,5597,6234,Plaza-3,6168.0,provisional,medium,Onset range 6160-6175; using 6168 as midpoint.
+10,6235,6912,Plaza-3,6848.0,provisional,medium,Dispersal around 6845-6850; using 6848.
+11,6913,7738,Plaza-3,7663.0,provisional,medium,Dispersal around 7660-7665; using 7663.

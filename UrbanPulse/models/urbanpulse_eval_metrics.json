@@ -1,0 +1,67 @@
+{
+  "threshold": 0.9354,
+  "val_precision": 0.9032,
+  "val_recall": 1.0,
+  "val_f1": 0.9492,
+  "confusion_matrix": [
+    [
+      245,
+      8
+    ],
+    [
+      0,
+      37
+    ]
+  ],
+  "classification_report": {
+    "Normal": {
+      "precision": 1.0,
+      "recall": 0.9683794466403162,
+      "f1-score": 0.9839357429718876,
+      "support": 253.0
+    },
+    "Abnormal": {
+      "precision": 0.8222222222222222,
+      "recall": 1.0,
+      "f1-score": 0.9024390243902439,
+      "support": 37.0
+    },
+    "accuracy": 0.9724137931034482,
+    "macro avg": {
+      "precision": 0.9111111111111111,
+      "recall": 0.9841897233201581,
+      "f1-score": 0.9431873836810658,
+      "support": 290.0
+    },
+    "weighted avg": {
+      "precision": 0.9773180076628353,
+      "recall": 0.9724137931034482,
+      "f1-score": 0.97353788577354,
+      "support": 290.0
+    }
+  },
+  "per_clip_cm": {
+    "2": [
+      [
+        131,
+        5
+      ],
+      [
+        0,
+        24
+      ]
+    ],
+    "10": [
+      [
+        114,
+        3
+      ],
+      [
+        0,
+        13
+      ]
+    ]
+  },
+  "pr_auc": 0.9804,
+  "roc_auc": 0.9969
+}

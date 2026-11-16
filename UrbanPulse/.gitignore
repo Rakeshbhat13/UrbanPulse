@@ -3,12 +3,16 @@ data/*.avi
 data/*.mp4
 data/*.csv
 !data/README.md
+!data/umn_annotations.csv
 
-# Model artifacts
+# Model artifacts & weights
+*.pt
 models/*.keras
 models/*.joblib
 models/*.json
 !models/README.md
+!models/urbanpulse_config.json
+!models/urbanpulse_eval_metrics.json
 
 # Outputs
 outputs/*

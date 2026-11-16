@@ -66,7 +66,8 @@ def process_video(
     writer = cv2.VideoWriter(out_path, fourcc, fps, (width, height))
 
     # Load YOLO model — uses yolo11n, person class only (class 0)
-    model = YOLO("yolo11n.pt")
+    model_file = os.path.join(os.path.dirname(__file__), "..", "yolo11n.pt")
+    model = YOLO(model_file if os.path.exists(model_file) else "yolo11n.pt")
 
     # Per-frame tracking data
     frame_records = []      # raw per-person detections
@@ -148,6 +149,7 @@ def process_video(
         median_speed = float(np.median(speeds)) if speeds else 0.0
         speed_iqr = float(np.percentile(speeds, 75) - np.percentile(speeds, 25)) if len(speeds) > 1 else 0.0
         flow_consistency = float(np.sqrt(np.mean(dir_sins)**2 + np.mean(dir_coss)**2)) if dir_sins else 0.0
+        direction_variation = round(1.0 - flow_consistency, 4) if dir_sins else 0.0
 
         frame_features.append({
             "frame": frame_idx,
@@ -159,6 +161,7 @@ def process_video(
             "speed_std": round(speed_std, 2),
             "speed_iqr": round(speed_iqr, 2),
             "flow_consistency": round(flow_consistency, 4),
+            "direction_variation": direction_variation,
         })
 
         # Overlay frame info
@@ -203,6 +206,7 @@ def process_video(
         threshold=threshold,
         raise_after=raise_after,
         clear_after=clear_after,
+        fps=fps,
     )
     features_df["alert_status"] = statuses
 
@@ -335,8 +339,8 @@ def _overlay_alerts_on_video(
             cv2.rectangle(overlay, (0, 0), (width, 50), (0, 0, 200), -1)
             frame = cv2.addWeighted(overlay, 0.4, frame, 0.6, 0)
             cv2.putText(
-                frame, f"UNUSUAL MOVEMENT DETECTED | Score: {prob:.2f}",
-                (10, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2,
+                frame, f"POTENTIALLY ABNORMAL MOVEMENT | Score: {prob:.2f}",
+                (10, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2,
             )
             # Red border
             cv2.rectangle(frame, (0, 0), (width - 1, height - 1), (0, 0, 255), 3)

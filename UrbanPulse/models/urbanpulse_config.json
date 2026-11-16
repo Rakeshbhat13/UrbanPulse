@@ -1,0 +1,36 @@
+{
+  "feature_columns": [
+    "person_count",
+    "avg_speed",
+    "median_speed",
+    "speed_iqr",
+    "speed_std",
+    "max_speed",
+    "flow_consistency",
+    "direction_variation",
+    "count_delta",
+    "count_delta_abs_3"
+  ],
+  "sequence_length": 30,
+  "stride": 5,
+  "annotation_version": "1.0",
+  "fps": 30,
+  "clip_starts": [
+    0,
+    625,
+    1453,
+    1986,
+    2685,
+    3429,
+    4035,
+    4929,
+    5597,
+    6235,
+    6913
+  ],
+  "class_weight": {
+    "0": 0.6279926335174953,
+    "1": 2.4532374100719423
+  },
+  "probability_threshold": 0.9354
+}

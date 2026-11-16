@@ -47,6 +47,7 @@ def aggregate_frame_features(df: pd.DataFrame) -> pd.DataFrame:
     movement = df.dropna(subset=["speed"])
 
     speed_agg = movement.groupby("frame").agg(
+        avg_speed=("speed", "mean"),
         median_speed=("speed", "median"),
         speed_iqr=("speed", lambda s: s.quantile(0.75) - s.quantile(0.25)),
         speed_std=("speed", "std"),
@@ -61,6 +62,10 @@ def aggregate_frame_features(df: pd.DataFrame) -> pd.DataFrame:
     )
     dir_agg["flow_consistency"] = np.sqrt(
         dir_agg["mean_dir_sin"] ** 2 + dir_agg["mean_dir_cos"] ** 2
+    )
+    dir_agg["direction_variation"] = 1.0 - dir_agg["flow_consistency"]
+    dir_agg["avg_direction"] = np.degrees(
+        np.arctan2(dir_agg["mean_dir_sin"], dir_agg["mean_dir_cos"])
     )
 
     # Count: all detections, not just those with valid speed
@@ -96,11 +101,13 @@ def add_count_features(features: pd.DataFrame) -> pd.DataFrame:
 
 FEATURE_COLUMNS = [
     "person_count",
+    "avg_speed",
     "median_speed",
     "speed_iqr",
     "speed_std",
     "max_speed",
     "flow_consistency",
+    "direction_variation",
     "count_delta",
     "count_delta_abs_3",
 ]
