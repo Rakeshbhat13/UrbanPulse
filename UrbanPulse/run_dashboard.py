@@ -12,6 +12,8 @@ if __name__ == "__main__":
     project_dir = os.path.dirname(os.path.abspath(__file__))
     os.chdir(project_dir)
     sys.path.insert(0, project_dir)
+    os.environ.setdefault("KERAS_HOME", os.path.join(project_dir, ".keras"))
+    os.makedirs(os.path.join(project_dir, ".keras"), exist_ok=True)
 
     import uvicorn
 
